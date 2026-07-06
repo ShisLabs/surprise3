@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Surprise 💖</title>
+  <style>
+    :root{
+      --bg0:#070217;
+      --card:#0f1233cc;
+      --text:#f5f7ff;
+      --muted:#c7ccff;
+      --pink:#ff3bd4;
+      --magenta:#ff2aa1;
+      --cyan:#00e5ff;
+      --lime:#7CFF00;
+      --yellow:#ffe600;
+      --orange:#ff7a00;
+      --blue:#3d5afe;
+      --shadow: 0 20px 60px rgba(0,0,0,.45);
+      --radius: 22px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background:
+        radial-gradient(900px 650px at 15% 15%, rgba(255,59,212,.25), transparent 60%),
+        radial-gradient(850px 600px at 85% 25%, rgba(0,229,255,.22), transparent 55%),
+        radial-gradient(900px 650px at 50% 92%, rgba(124,255,0,.16), transparent 60%),
+        linear-gradient(180deg, #050112 0%, #070217 55%, #040013 100%);
+      overflow-x:hidden;
+    }
+
+    .wrap{
+      min-height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:28px 18px;
+      position:relative;
+    }
+
+    /* Confetti canvas */
+    canvas#confetti{
+      position:fixed;
+      inset:0;
+      width:100vw;
+      height:100vh;
+      pointer-events:none;
+      z-index:0;
+    }
+
+    .scene{
+      width:min(1000px, 100%);
+      z-index:1;
+      position:relative;
+    }
+
+    .topline{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom:14px;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 14px;
+      border-radius:999px;
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow: 0 10px 30px rgba(0,0,0,.2);
+      backdrop-filter: blur(10px);
+    }
+
+    .dot{
+      width:12px;height:12px;border-radius:50%;
+      background:conic-gradient(from 90deg, var(--pink), var(--cyan), var(--lime), var(--yellow), var(--pink));
+      box-shadow:0 0 0 6px rgba(255,59,212,.16);
+    }
+
+    .badge b{
+      letter-spacing:.2px;
+    }
+
+    .hint{
+      color:var(--muted);
+      font-size:14px;
+      opacity:.95;
+      text-align:right;
+    }
+
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+
+    .card:before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background:
+        radial-gradient(450px 200px at 20% 0%, rgba(255,59,212,.45), transparent 60%),
+        radial-gradient(400px 200px at 90% 20%, rgba(0,229,255,.35), transparent 55%),
+        radial-gradient(500px 240px at 20% 120%, rgba(124,255,0,.25), transparent 60%),
+        linear-gradient(90deg, rgba(255,255,255,.02), rgba(255,255,255,.10), rgba(255,255,255,.02));
+      filter:saturate(1.2);
+      opacity:.8;
+      pointer-events:none;
+    }
+
+    .inner{
+      position:relative;
+      padding:26px 22px;
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:20px;
+    }
+
+    @media (max-width: 860px){
+      .inner{grid-template-columns:1fr;}
+      .hint{text-align:left}
+    }
+
+    .title{
+      margin:0 0 10px 0;
+      font-size: clamp(28px, 4.3vw, 48px);
+      line-height:1.05;
+      letter-spacing:-.02em;
+      text-shadow: 0 10px 40px rgba(0,0,0,.25);
+    }
+
+    .title .grad{
+      background: linear-gradient(90deg, var(--pink), var(--cyan), var(--lime), var(--yellow), var(--pink));
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+    }
+
+    .subtitle{
+      margin:0 0 18px 0;
+      color:var(--muted);
+      font-size:16px;
+      line-height:1.5;
+      max-width:60ch;
+    }
+
+    .ctaRow{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      align-items:center;
+      margin-top:12px;
+    }
+
+    button{
+      border:0;
+      cursor:pointer;
+      color:#081018;
+      font-weight:800;
+      letter-spacing:.3px;
+      padding:13px 16px;
+      border-radius:14px;
+      background:
+        linear-gradient(90deg, var(--pink), var(--cyan), var(--lime), var(--yellow));
+      box-shadow:
+        0 15px 40px rgba(255,59,212,.18),
+        0 15px 40px rgba(0,229,255,.12);
+      transition: transform .12s ease, filter .2s ease;
+    }
+
+    button:hover{transform: translateY(-1px); filter:saturate(1.08)}
+    button:active{transform: translateY(1px);}
+
+    .ghost{
+      background: rgba(255,255,255,.06);
+      color:var(--text);
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow:none;
+      font-weight:700;
+    }
+
+    .panel{
+      border-radius:18px;
+      background: rgba(0,0,0,.18);
+      border:1px solid rgba(255,255,255,.10);
+      padding:16px;
+      height:100%;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      justify-content:space-between;
+    }
+
+    .meter{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    .meter label{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    .bar{
+      height:14px;
+      border-radius:999px;
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.10);
+      overflow:hidden;
+    }
+
+    .fill{
+      height:100%;
+      width:20%;
+      background: linear-gradient(90deg, var(--pink), var(--cyan), var(--lime), var(--yellow));
+      border-radius:999px;
+      transition: width 900ms cubic-bezier(.2,.9,.2,1);
+    }
+
+    .msg{
+      margin:0;
+      font-size:14px;
+      color:var(--muted);
+      line-height:1.45;
+    }
+
+    .surpriseBox{
+      border-radius:16px;
+      border: 1px dashed rgba(255,255,255,.22);
+      background: rgba(255,255,255,.04);
+      padding:14px;
+      min-height:140px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .surpriseBox .spark{
+      position:absolute;
+      width:220px;height:220px;
+      background: radial-gradient(circle at 30% 30%, rgba(255,59,212,.35), transparent 55%),
+                  radial-gradient(circle at 70% 60%, rgba(0,229,255,.25), transparent 52%),
+                  radial-gradient(circle at 40% 90%, rgba(124,255,0,.20), transparent 55%);
+      filter: blur(6px);
+      opacity:.9;
+      transform: translate(-20%, -20%);
+      pointer-events:none;
+    }
+
+    .surpriseText{
+      font-size:18px;
+      font-weight:900;
+      line-height:1.25;
+      padding:4px 6px;
+    }
+
+    .reveal{
+      opacity:0;
+      transform: translateY(10px);
+      transition: opacity 500ms ease, transform 500ms ease;
+    }
+
+    .reveal.show{
+      opacity:1;
+      transform: translateY(0);
+    }
+
+    .footer{
+      margin-top:14px;
+      color: rgba(255,255,255,.65);
+      font-size:12.5px;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    /* Floating heart particles */
+    .hearts{
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      z-index:0;
+      overflow:hidden;
+    }
+
+    .heart{
+      position:absolute;
+      width:18px;height:18px;
+      transform: translate(-50%, -50%) rotate(0deg);
+      filter: drop-shadow(0 10px 18px rgba(0,0,0,.35));
+      opacity:.9;
+      animation: floatUp 3200ms linear infinite;
+    }
+
+    .heart svg{width:100%;height:100%}
+
+    @keyframes floatUp{
+      0%{ top: 110%; opacity:0; transform: translate(-50%, -50%) scale(.9) rotate(0deg); }
+      10%{opacity:.95}
+      100%{ top:-10%; opacity:0; transform: translate(-50%, -50%) scale(1.15) rotate(220deg); }
+    }
+
+    /* Reduce motion */
+    @media (prefers-reduced-motion: reduce){
+      .heart, .fill, .reveal, button{transition:none !important; animation:none !important;}
+      canvas#confetti{display:none}
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <div class="wrap">
+    <div class="hearts" aria-hidden="true" id="hearts"></div>
+
+    <main class="scene">
+      <div class="topline">
+        <div class="badge"><span class="dot"></span><b>For your favorite person</b></div>
+        <div class="hint">Tap <b>Reveal</b> ✨</div>
+      </div>
+
+      <section class="card">
+        <div class="inner">
+          <div>
+            <h1 class="title">A <span class="grad">Vibrant</span> Surprise 💖</h1>
+            <p class="subtitle">
+              This is your little “secret moment” webpage—no downloads, no logins.
+              When you press reveal, the confetti explodes and a sweet message appears.
+            </p>
+
+            <div class="ctaRow">
+              <button id="revealBtn" type="button">Reveal</button>
+              <button id="reshuffleBtn" type="button" class="ghost">Make it even brighter</button>
+            </div>
+
+            <div class="footer">
+              <span>Tip: take a screenshot after it reveals.</span>
+              <span>Vivid colors • Confetti • Hearts</span>
+            </div>
+          </div>
+
+          <aside class="panel">
+            <div class="meter">
+              <label>
+                <span>Love level</span>
+                <span id="lovePct">20%</span>
+              </label>
+              <div class="bar"><div class="fill" id="loveFill"></div></div>
+              <p class="msg" id="status">Press reveal to unlock something special.</p>
+            </div>
+
+            <div class="surpriseBox">
+              <div class="spark"></div>
+              <div>
+                <div class="surpriseText reveal" id="surpriseText">
+                  <span id="messageLine1">—</span><br/>
+                  <span id="messageLine2">—</span>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // ====== Confetti (canvas) ======
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+
+    let W = 0, H = 0;
+    function resize(){
+      W = canvas.width = window.innerWidth * devicePixelRatio;
+      H = canvas.height = window.innerHeight * devicePixelRatio;
+      ctx.setTransform(1,0,0,1,0,0);
+      ctx.scale(devicePixelRatio, devicePixelRatio);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const rand = (a,b)=>Math.random()*(b-a)+a;
+    const colors = [
+      '#ff3bd4', '#00e5ff', '#7CFF00', '#ffe600', '#ff7a00', '#3d5afe', '#ff2aa1'
+    ];
+
+    let confetti = [];
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function spawnConfettiBurst(x, y, count = 130){
+      if(prefersReduced) return;
+      const base = [
+        'square','circle','triangle'
+      ];
+      for(let i=0;i<count;i++){
+        const size = rand(6, 12);
+        const angle = rand(0, Math.PI*2);
+        const speed = rand(3.5, 8.2);
+        confetti.push({
+          x, y,
+          vx: Math.cos(angle)*speed,
+          vy: Math.sin(angle)*speed - rand(2.5, 6.5),
+          g: rand(0.06, 0.14),
+          size,
+          rot: rand(0, Math.PI*2),
+          vr: rand(-0.22, 0.22),
+          color: colors[(Math.random()*colors.length)|0],
+          shape: base[(Math.random()*base.length)|0],
+          life: rand(900, 1400)
+        });
+      }
+    }
+
+    let last = performance.now();
+    function tick(t){
+      const dt = t - last; last = t;
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+
+      confetti = confetti.filter(p=>{
+        p.life -= dt;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.g * dt;
+        p.rot += p.vr * dt;
+
+        // draw
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        if(p.shape === 'square'){
+          ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size);
+        } else if(p.shape === 'circle'){
+          ctx.beginPath();
+          ctx.arc(0,0,p.size/2,0,Math.PI*2);
+          ctx.fill();
+        } else {
+          // triangle
+          ctx.beginPath();
+          ctx.moveTo(0, -p.size/2);
+          ctx.lineTo(p.size/2, p.size/2);
+          ctx.lineTo(-p.size/2, p.size/2);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // keep if still alive and on-screen-ish
+        return p.life > 0 && p.y < H + 120;
+      });
+
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    // ====== Floating hearts ======
+    const heartsEl = document.getElementById('hearts');
+    function makeHeartSVG(){
+      return `
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 28s-11-6.7-14.3-13C-0.2 8.7 3.2 4.7 7.7 4.7c2.5 0 4.5 1.3 5.7 3 1.2-1.7 3.2-3 5.7-3 4.5 0 7.9 4 6 10.3C27 21.3 16 28 16 28Z" fill="url(#g)"/>
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#ff3bd4"/>
+              <stop offset="0.45" stop-color="#00e5ff"/>
+              <stop offset="1" stop-color="#7CFF00"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      `;
+    }
+
+    function populateHearts(){
+      if(prefersReduced) return;
+      const n = 12;
+      for(let i=0;i<n;i++){
+        const d = document.createElement('div');
+        d.className = 'heart';
+        d.innerHTML = makeHeartSVG();
+        const left = rand(8, 92);
+        const delay = rand(0, 2600);
+        const duration = rand(2400, 4200);
+        d.style.left = left + '%';
+        d.style.animationDelay = (-delay) + 'ms';
+        d.style.animationDuration = duration + 'ms';
+        d.style.transform = `translate(-50%, -50%) scale(${rand(0.85,1.25)})`;
+        heartsEl.appendChild(d);
+      }
+    }
+    populateHearts();
+
+    // ====== Surprise messages ======
+    const messages = [
+      {l1:"You’re my", l2:"favorite color + my favorite person"},
+      {l1:"I love you", l2:"more than words can glow"},
+      {l1:"Every day", l2:"with you feels like confetti"},
+      {l1:"Stay amazing", l2:"I’m cheering for you—always"},
+      {l1:"You make me", l2:"want to be better, brighter"}
+    ];
+
+    const revealBtn = document.getElementById('revealBtn');
+    const reshuffleBtn = document.getElementById('reshuffleBtn');
+    const loveFill = document.getElementById('loveFill');
+    const lovePct = document.getElementById('lovePct');
+    const status = document.getElementById('status');
+
+    const surpriseText = document.getElementById('surpriseText');
+    const messageLine1 = document.getElementById('messageLine1');
+    const messageLine2 = document.getElementById('messageLine2');
+
+    function setMessage(msg){
+      messageLine1.textContent = msg.l1;
+      messageLine2.textContent = msg.l2;
+    }
+
+    function animateLove(toPercent){
+      loveFill.style.width = toPercent + '%';
+      lovePct.textContent = toPercent + '%';
+    }
+
+    let revealed = false;
+    function doReveal({boost=false}={}){
+      const pick = messages[(Math.random()*messages.length)|0];
+      setMessage(pick);
+      surpriseText.classList.add('show');
+
+
+      const pct = boost ? 100 : rand(55, 86);
+      animateLove(Math.round(pct));
+      status.textContent = boost ? "Boom! Maximum sparkle unlocked." : "Unlocked. You got the good stuff.";
+
+      const x = window.innerWidth * rand(0.25, 0.75);
+      const y = window.innerHeight * rand(0.15, 0.45);
+      spawnConfettiBurst(x, y, boost ? 170 : 130);
+
+      if(!revealed){
+        revealed = true;
+      }
+    }
+
+    revealBtn.addEventListener('click', ()=>{
+      if(!revealed) doReveal({boost:false});
+      else doReveal({boost:true});
+    });
+
+    reshuffleBtn.addEventListener('click', ()=>{
+      doReveal({boost:true});
+    });
+
+    // Seed initial state
+    animateLove(20);
+    setMessage({l1:"—", l2:"—"});
+    status.textContent = "Press reveal to unlock something special.";
+  </script>
+</body>
+</html>
+
